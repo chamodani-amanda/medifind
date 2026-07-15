@@ -1,0 +1,46 @@
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role          TEXT NOT NULL CHECK (role IN ('customer', 'pharmacist', 'admin')) DEFAULT 'customer',
+  pharmacy_id   INTEGER REFERENCES pharmacies(id) ON DELETE SET NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS pharmacies (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  name          TEXT NOT NULL,
+  address       TEXT NOT NULL,
+  latitude      REAL NOT NULL,
+  longitude     REAL NOT NULL,
+  phone         TEXT,
+  opening_hours TEXT,
+  services      TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS medicines (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  brand_name    TEXT NOT NULL,
+  generic_name  TEXT NOT NULL,
+  description   TEXT,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS pharmacy_stock (
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  pharmacy_id          INTEGER NOT NULL REFERENCES pharmacies(id) ON DELETE CASCADE,
+  medicine_id          INTEGER NOT NULL REFERENCES medicines(id) ON DELETE CASCADE,
+  availability_status  TEXT NOT NULL CHECK (availability_status IN ('in_stock', 'low_stock', 'out_of_stock')) DEFAULT 'out_of_stock',
+  price                REAL,
+  last_updated         TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (pharmacy_id, medicine_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_medicines_brand_name ON medicines(brand_name);
+CREATE INDEX IF NOT EXISTS idx_medicines_generic_name ON medicines(generic_name);
+CREATE INDEX IF NOT EXISTS idx_stock_pharmacy ON pharmacy_stock(pharmacy_id);
+CREATE INDEX IF NOT EXISTS idx_stock_medicine ON pharmacy_stock(medicine_id);

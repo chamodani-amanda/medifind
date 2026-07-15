@@ -1,0 +1,105 @@
+import { Router } from 'express'
+import db from '../db/index.js'
+import { authenticate, requireRole } from '../middleware/auth.js'
+import { matchScore } from '../utils/fuzzy.js'
+import { haversineDistanceKm } from '../utils/geo.js'
+
+const router = Router()
+
+// Spelling-tolerant search over brand and generic names: exact/substring matches
+// rank first, then results within an edit-distance threshold (typo tolerance).
+router.get('/', (req, res) => {
+  const { q } = req.query
+  const all = db.prepare('SELECT * FROM medicines ORDER BY brand_name').all()
+
+  if (!q || !q.trim()) {
+    return res.json(all)
+  }
+
+  const FUZZY_THRESHOLD = 2.3
+  const ranked = all
+    .map((medicine) => ({
+      medicine,
+      score: Math.min(
+        matchScore(q, medicine.brand_name),
+        matchScore(q, medicine.generic_name),
+      ),
+    }))
+    .filter(({ score }) => score <= FUZZY_THRESHOLD)
+    .sort((a, b) => a.score - b.score)
+    .map(({ medicine }) => medicine)
+
+  res.json(ranked)
+})
+
+router.get('/:id', (req, res) => {
+  const medicine = db.prepare('SELECT * FROM medicines WHERE id = ?').get(req.params.id)
+  if (!medicine) return res.status(404).json({ error: 'Medicine not found.' })
+  res.json(medicine)
+})
+
+router.get('/:id/pharmacies', (req, res) => {
+  const medicine = db.prepare('SELECT id FROM medicines WHERE id = ?').get(req.params.id)
+  if (!medicine) return res.status(404).json({ error: 'Medicine not found.' })
+
+  const pharmacies = db
+    .prepare(
+      `SELECT p.*, ps.availability_status, ps.price, ps.last_updated
+       FROM pharmacy_stock ps
+       JOIN pharmacies p ON p.id = ps.pharmacy_id
+       WHERE ps.medicine_id = ?
+       ORDER BY ps.availability_status = 'in_stock' DESC, p.name`,
+    )
+    .all(req.params.id)
+
+  const { lat, lng } = req.query
+  if (lat && lng) {
+    const userLat = Number(lat)
+    const userLng = Number(lng)
+    const withDistance = pharmacies
+      .map((p) => ({
+        ...p,
+        distance_km: Math.round(haversineDistanceKm(userLat, userLng, p.latitude, p.longitude) * 10) / 10,
+      }))
+      .sort((a, b) => a.distance_km - b.distance_km)
+    return res.json(withDistance)
+  }
+
+  res.json(pharmacies)
+})
+
+router.post('/', authenticate, requireRole('admin'), (req, res) => {
+  const { brand_name, generic_name, description } = req.body || {}
+  if (!brand_name || !generic_name) {
+    return res.status(400).json({ error: 'Brand name and generic name are required.' })
+  }
+
+  const result = db
+    .prepare('INSERT INTO medicines (brand_name, generic_name, description) VALUES (?, ?, ?)')
+    .run(brand_name, generic_name, description ?? null)
+
+  res.status(201).json(db.prepare('SELECT * FROM medicines WHERE id = ?').get(result.lastInsertRowid))
+})
+
+router.put('/:id', authenticate, requireRole('admin'), (req, res) => {
+  const medicine = db.prepare('SELECT * FROM medicines WHERE id = ?').get(req.params.id)
+  if (!medicine) return res.status(404).json({ error: 'Medicine not found.' })
+
+  const { brand_name, generic_name, description } = req.body || {}
+  db.prepare('UPDATE medicines SET brand_name = ?, generic_name = ?, description = ? WHERE id = ?').run(
+    brand_name ?? medicine.brand_name,
+    generic_name ?? medicine.generic_name,
+    description ?? medicine.description,
+    req.params.id,
+  )
+
+  res.json(db.prepare('SELECT * FROM medicines WHERE id = ?').get(req.params.id))
+})
+
+router.delete('/:id', authenticate, requireRole('admin'), (req, res) => {
+  const result = db.prepare('DELETE FROM medicines WHERE id = ?').run(req.params.id)
+  if (result.changes === 0) return res.status(404).json({ error: 'Medicine not found.' })
+  res.status(204).end()
+})
+
+export default router

@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react'
+import { apiFetch } from '../api'
+
+const INPUT_ID = 'medicine-search-input'
+const LISTBOX_ID = 'medicine-search-listbox'
+
+export default function SearchBar({ onSelectMedicine }) {
+  const [query, setQuery] = useState('')
+  const [suggestions, setSuggestions] = useState([])
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeIndex, setActiveIndex] = useState(-1)
+  const [loading, setLoading] = useState(false)
+  const debounceRef = useRef(null)
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+
+    const trimmed = query.trim()
+    if (!trimmed) {
+      setSuggestions([])
+      setIsOpen(false)
+      setLoading(false)
+      return
+    }
+
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true)
+      try {
+        const results = await apiFetch(`/medicines?q=${encodeURIComponent(trimmed)}`)
+        setSuggestions(results)
+        setIsOpen(true)
+        setActiveIndex(-1)
+      } catch {
+        setSuggestions([])
+        setIsOpen(true)
+      } finally {
+        setLoading(false)
+      }
+    }, 250)
+
+    return () => clearTimeout(debounceRef.current)
+  }, [query])
+
+  function selectMedicine(medicine) {
+    setQuery(`${medicine.brand_name} (${medicine.generic_name})`)
+    setSuggestions([])
+    setIsOpen(false)
+    setActiveIndex(-1)
+    onSelectMedicine(medicine)
+  }
+
+  function handleKeyDown(event) {
+    if (!isOpen || suggestions.length === 0) return
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActiveIndex((i) => Math.min(i + 1, suggestions.length - 1))
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      setActiveIndex((i) => Math.max(i - 1, 0))
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      event.preventDefault()
+      selectMedicine(suggestions[activeIndex])
+    } else if (event.key === 'Escape') {
+      setIsOpen(false)
+    }
+  }
+
+  return (
+    <div className="relative">
+      <label htmlFor={INPUT_ID} className="mb-2 block text-lg font-medium text-gray-900 dark:text-gray-100">
+        Search for a medicine
+      </label>
+      <input
+        id={INPUT_ID}
+        type="text"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={LISTBOX_ID}
+        aria-autocomplete="list"
+        aria-activedescendant={activeIndex >= 0 ? `${LISTBOX_ID}-option-${activeIndex}` : undefined}
+        autoComplete="off"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        onKeyDown={handleKeyDown}
+        onFocus={() => suggestions.length > 0 && setIsOpen(true)}
+        onBlur={() => setTimeout(() => setIsOpen(false), 100)}
+        placeholder="e.g. Panadol or Paracetamol"
+        className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 placeholder-gray-500 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+      />
+
+      {loading && (
+        <p className="mt-1 text-base text-gray-600 dark:text-gray-400" aria-live="polite">
+          Searching…
+        </p>
+      )}
+
+      {isOpen && suggestions.length > 0 && (
+        <ul
+          id={LISTBOX_ID}
+          role="listbox"
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-600 dark:bg-gray-800"
+        >
+          {suggestions.map((medicine, index) => (
+            <li
+              id={`${LISTBOX_ID}-option-${index}`}
+              key={medicine.id}
+              role="option"
+              aria-selected={index === activeIndex}
+              onMouseDown={() => selectMedicine(medicine)}
+              className={`flex min-h-[44px] cursor-pointer items-center px-4 py-3 text-lg ${
+                index === activeIndex ? 'bg-blue-100 dark:bg-blue-900' : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
+            >
+              <span className="font-semibold text-gray-900 dark:text-gray-100">{medicine.brand_name}</span>
+              <span className="ml-2 text-gray-600 dark:text-gray-400">— {medicine.generic_name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {isOpen && !loading && suggestions.length === 0 && query.trim() && (
+        <div className="absolute z-10 mt-2 w-full rounded-lg border border-gray-300 bg-white p-4 text-lg text-gray-700 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300">
+          No medicines found for "{query}". Try checking the spelling.
+        </div>
+      )}
+    </div>
+  )
+}
