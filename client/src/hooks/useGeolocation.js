@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import i18n from '../i18n'
 
 // status: idle | requesting | granted | denied | error | manual
 export function useGeolocation() {
@@ -16,7 +17,7 @@ export function useGeolocation() {
         setState({
           status: 'granted',
           coords: { lat: position.coords.latitude, lng: position.coords.longitude },
-          label: 'your current location',
+          label: i18n.t('location.yourLocation'),
         })
       },
       () => {

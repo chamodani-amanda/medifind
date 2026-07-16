@@ -42,10 +42,11 @@ router.get('/:id/stock', (req, res) => {
 
   const stock = db
     .prepare(
-      `SELECT ps.*, m.brand_name, m.generic_name
-       FROM pharmacy_stock ps
-       JOIN medicines m ON m.id = ps.medicine_id
-       WHERE ps.pharmacy_id = ?
+      `SELECT m.id AS medicine_id, m.brand_name, m.generic_name,
+              ps.id AS stock_id, COALESCE(ps.availability_status, 'out_of_stock') AS availability_status,
+              ps.price, ps.last_updated
+       FROM medicines m
+       LEFT JOIN pharmacy_stock ps ON ps.medicine_id = m.id AND ps.pharmacy_id = ?
        ORDER BY m.brand_name`,
     )
     .all(req.params.id)
@@ -70,9 +71,11 @@ router.post('/', authenticate, requireRole('admin'), (req, res) => {
 
 router.put('/:id', authenticate, (req, res) => {
   const pharmacy = db.prepare('SELECT * FROM pharmacies WHERE id = ?').get(req.params.id)
-  if (!pharmacy) return res.status(404).json({ error: 'Pharmacy not found.' })
+  if (!pharmacy) return res.status(404).json({ error: 'Pharmacy not found.', error_code: 'NOT_FOUND' })
   if (!canManagePharmacy(req.user, req.params.id)) {
-    return res.status(403).json({ error: "You don't have permission to update this pharmacy." })
+    return res
+      .status(403)
+      .json({ error: "You don't have permission to update this pharmacy.", error_code: 'FORBIDDEN' })
   }
 
   const { name, address, latitude, longitude, phone, opening_hours, services } = req.body || {}

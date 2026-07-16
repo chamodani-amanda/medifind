@@ -8,3 +8,9 @@ body {
   margin: 0;
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Text-size preference: scales every rem-based Tailwind utility (text, spacing,
+   touch targets) proportionally, so large mode doesn't need per-component classes. */
+html[data-text-size="large"] {
+  font-size: 120%;
+}

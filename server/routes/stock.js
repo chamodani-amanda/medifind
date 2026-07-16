@@ -32,6 +32,41 @@ router.get('/', (req, res) => {
   res.json(db.prepare(query).all(...params))
 })
 
+// Upsert used by the pharmacist dashboard's instant toggle: one call regardless
+// of whether a stock row already exists for this pharmacy+medicine pair.
+router.put('/upsert', authenticate, requireRole('pharmacist', 'admin'), (req, res) => {
+  const { pharmacy_id, medicine_id, availability_status, price } = req.body || {}
+  if (!pharmacy_id || !medicine_id || !availability_status) {
+    return res.status(400).json({
+      error: 'pharmacy_id, medicine_id, and availability_status are required.',
+      error_code: 'VALIDATION_REQUIRED_FIELDS',
+    })
+  }
+  if (!canManageStock(req.user, pharmacy_id)) {
+    return res
+      .status(403)
+      .json({ error: "You don't have permission to update stock for this pharmacy.", error_code: 'FORBIDDEN' })
+  }
+  if (!VALID_STATUSES.includes(availability_status)) {
+    return res
+      .status(400)
+      .json({ error: `Status must be one of: ${VALID_STATUSES.join(', ')}.`, error_code: 'INVALID_STATUS' })
+  }
+
+  db.prepare(
+    `INSERT INTO pharmacy_stock (pharmacy_id, medicine_id, availability_status, price)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(pharmacy_id, medicine_id) DO UPDATE SET
+       availability_status = excluded.availability_status,
+       price = excluded.price,
+       last_updated = datetime('now')`,
+  ).run(pharmacy_id, medicine_id, availability_status, price ?? null)
+
+  res.json(
+    db.prepare('SELECT * FROM pharmacy_stock WHERE pharmacy_id = ? AND medicine_id = ?').get(pharmacy_id, medicine_id),
+  )
+})
+
 router.get('/:id', (req, res) => {
   const stock = db.prepare('SELECT * FROM pharmacy_stock WHERE id = ?').get(req.params.id)
   if (!stock) return res.status(404).json({ error: 'Stock entry not found.' })
@@ -83,22 +118,6 @@ router.put('/:id', authenticate, requireRole('pharmacist', 'admin'), (req, res) 
      SET availability_status = ?, price = ?, last_updated = datetime('now')
      WHERE id = ?`,
   ).run(availability_status ?? stock.availability_status, price ?? stock.price, req.params.id)
-
-  res.json(db.prepare('SELECT * FROM pharmacy_stock WHERE id = ?').get(req.params.id))
-})
-
-// Customer-facing reservation: marks a unit as claimed by nudging availability down a tier.
-router.post('/:id/reserve', authenticate, (req, res) => {
-  const stock = db.prepare('SELECT * FROM pharmacy_stock WHERE id = ?').get(req.params.id)
-  if (!stock) return res.status(404).json({ error: 'Stock entry not found.' })
-  if (stock.availability_status === 'out_of_stock') {
-    return res.status(409).json({ error: 'This medicine is currently out of stock at this pharmacy.' })
-  }
-
-  const nextStatus = stock.availability_status === 'in_stock' ? 'low_stock' : 'out_of_stock'
-  db.prepare(
-    `UPDATE pharmacy_stock SET availability_status = ?, last_updated = datetime('now') WHERE id = ?`,
-  ).run(nextStatus, req.params.id)
 
   res.json(db.prepare('SELECT * FROM pharmacy_stock WHERE id = ?').get(req.params.id))
 })

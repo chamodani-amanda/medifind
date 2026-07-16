@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 const WEEKDAY_TO_KEY = { Sun: 'sun', Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat' }
 
@@ -27,12 +29,13 @@ function formatTime(hhmm) {
 
 // Computes open/closed status "right now" (Asia/Colombo time) from the
 // pharmacy's structured opening_hours JSON, e.g. {"mon":{"open":"08:00","close":"21:00"},...}
+// Uses the i18next singleton directly since this is a plain util, not a hook.
 export function getOpenStatus(openingHoursJson, now = new Date()) {
   let hours
   try {
     hours = JSON.parse(openingHoursJson)
   } catch {
-    return { isOpenNow: null, label: 'Hours unavailable' }
+    return { isOpenNow: null, label: i18n.t('openStatus.unavailable') }
   }
 
   const { day, minutes } = nowInColombo(now)
@@ -42,7 +45,7 @@ export function getOpenStatus(openingHoursJson, now = new Date()) {
     const openMin = toMinutes(today.open)
     const closeMin = toMinutes(today.close)
     if (minutes >= openMin && minutes < closeMin) {
-      return { isOpenNow: true, label: `Open now · Closes ${formatTime(today.close)}` }
+      return { isOpenNow: true, label: i18n.t('openStatus.openNow', { time: formatTime(today.close) }) }
     }
   }
 
@@ -54,14 +57,29 @@ export function getOpenStatus(openingHoursJson, now = new Date()) {
 
     if (offset === 0) {
       if (minutes < toMinutes(schedule.open)) {
-        return { isOpenNow: false, label: `Closed now · Opens ${formatTime(schedule.open)} today` }
+        return {
+          isOpenNow: false,
+          label: i18n.t('openStatus.closedOpensToday', { time: formatTime(schedule.open) }),
+        }
       }
       continue
     }
 
-    const dayLabel = offset === 1 ? 'tomorrow' : key.charAt(0).toUpperCase() + key.slice(1)
-    return { isOpenNow: false, label: `Closed now · Opens ${formatTime(schedule.open)} ${dayLabel}` }
+    if (offset === 1) {
+      return {
+        isOpenNow: false,
+        label: i18n.t('openStatus.closedOpensTomorrow', { time: formatTime(schedule.open) }),
+      }
+    }
+
+    return {
+      isOpenNow: false,
+      label: i18n.t('openStatus.closedOpensDay', {
+        time: formatTime(schedule.open),
+        day: i18n.t(`days.${key}`),
+      }),
+    }
   }
 
-  return { isOpenNow: false, label: 'Closed now' }
+  return { isOpenNow: false, label: i18n.t('openStatus.closed') }
 }

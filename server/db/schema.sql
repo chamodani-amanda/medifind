@@ -40,7 +40,18 @@ CREATE TABLE IF NOT EXISTS pharmacy_stock (
   UNIQUE (pharmacy_id, medicine_id)
 );
 
+CREATE TABLE IF NOT EXISTS reservations (
+  id              INTEGER PRIMARY KEY AUTOINCREMENT,
+  pharmacy_id     INTEGER NOT NULL REFERENCES pharmacies(id) ON DELETE CASCADE,
+  medicine_id     INTEGER NOT NULL REFERENCES medicines(id) ON DELETE CASCADE,
+  customer_name   TEXT NOT NULL,
+  customer_phone  TEXT NOT NULL,
+  status          TEXT NOT NULL CHECK (status IN ('pending', 'accepted', 'rejected', 'cancelled')) DEFAULT 'pending',
+  created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_medicines_brand_name ON medicines(brand_name);
 CREATE INDEX IF NOT EXISTS idx_medicines_generic_name ON medicines(generic_name);
 CREATE INDEX IF NOT EXISTS idx_stock_pharmacy ON pharmacy_stock(pharmacy_id);
 CREATE INDEX IF NOT EXISTS idx_stock_medicine ON pharmacy_stock(medicine_id);
+CREATE INDEX IF NOT EXISTS idx_reservations_pharmacy ON reservations(pharmacy_id);

@@ -1,0 +1,212 @@
+{
+  "app": { "name": "MediFind" },
+  "common": {
+    "loading": "Loading…",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "save": "Save",
+    "close": "Close",
+    "skipToContent": "Skip to main content"
+  },
+  "nav": {
+    "myReservations": "My Reservations",
+    "pharmacistLogin": "Pharmacist login",
+    "backToSearch": "← Back to medicine search"
+  },
+  "days": {
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday",
+    "sun": "Sunday"
+  },
+  "textSize": {
+    "label": "Large text"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "home": {
+    "tagline": "Find medicine availability at pharmacies near you"
+  },
+  "search": {
+    "label": "Search for a medicine",
+    "placeholder": "e.g. Panadol or Paracetamol",
+    "searching": "Searching…",
+    "noResults": "No medicines found for \"{{query}}\". Try checking the spelling."
+  },
+  "location": {
+    "notSet": "Location not set",
+    "requesting": "Requesting your location…",
+    "using": "Using {{label}}",
+    "denied": "Location access denied",
+    "error": "Location unavailable on this device",
+    "useMyLocation": "Use my current location",
+    "chooseCity": "Choose a city instead",
+    "chooseCityAriaLabel": "Choose a city",
+    "deniedHint": "We couldn't access your location. Please choose your city below so we can show nearby pharmacies.",
+    "errorHint": "This device doesn't support location. Please choose your city below.",
+    "yourLocation": "Your location",
+    "cities": {
+      "colombo": "Colombo",
+      "jaffna": "Jaffna",
+      "kandy": "Kandy",
+      "galle": "Galle",
+      "negombo": "Negombo",
+      "batticaloa": "Batticaloa"
+    }
+  },
+  "results": {
+    "heading": "Pharmacies with {{medicine}}",
+    "searching": "Searching nearby pharmacies…",
+    "loadFailed": "We couldn't load pharmacies: {{error}} Please try searching again.",
+    "empty": "No pharmacies currently have this medicine in our records.",
+    "kmAway": "{{km}} km away",
+    "call": "Call {{phone}}",
+    "price": "Rs. {{price}}",
+    "reserve": "Reserve",
+    "reservedToast": "Reservation requested at {{pharmacy}} — pending approval",
+    "getDirections": "Get Directions",
+    "updated": "Updated {{time}}"
+  },
+  "viewToggle": {
+    "ariaLabel": "Choose how to view results",
+    "list": "List view",
+    "map": "Map view"
+  },
+  "stockStatus": {
+    "in_stock": "In stock",
+    "low_stock": "Low stock",
+    "out_of_stock": "Out of stock"
+  },
+  "openStatus": {
+    "openNow": "Open now · Closes {{time}}",
+    "closedOpensToday": "Closed now · Opens {{time}} today",
+    "closedOpensTomorrow": "Closed now · Opens {{time}} tomorrow",
+    "closedOpensDay": "Closed now · Opens {{time}} {{day}}",
+    "closed": "Closed now",
+    "unavailable": "Hours unavailable"
+  },
+  "relativeTime": {
+    "justNow": "Updated just now",
+    "minutesAgo_one": "Updated {{count}} minute ago",
+    "minutesAgo_other": "Updated {{count}} minutes ago",
+    "hoursAgo_one": "Updated {{count}} hour ago",
+    "hoursAgo_other": "Updated {{count}} hours ago",
+    "daysAgo_one": "Updated {{count}} day ago",
+    "daysAgo_other": "Updated {{count}} days ago",
+    "unknown": "Last updated unknown"
+  },
+  "reservationDialog": {
+    "nameError": "Please enter your name so the pharmacy knows who's collecting the medicine.",
+    "phoneError": "Please enter a valid phone number so the pharmacy can reach you.",
+    "formTitle": "Reserve {{medicine}}",
+    "atPharmacy": "at {{pharmacy}}",
+    "nameLabel": "Your name",
+    "phoneLabel": "Phone number",
+    "phonePlaceholder": "e.g. 077 123 4567",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "confirmTitle": "Confirm your reservation",
+    "confirmQuestion": "Reserve {{medicine}} at {{pharmacy}}?",
+    "nameSummaryLabel": "Name:",
+    "phoneSummaryLabel": "Phone:",
+    "confirmButton": "Confirm Reservation",
+    "goBack": "Go Back",
+    "submitting": "Submitting…"
+  },
+  "myReservations": {
+    "title": "My Reservations",
+    "loading": "Loading your reservations…",
+    "empty": "You haven't reserved any medicines yet on this device.",
+    "requested": "Requested {{time}}",
+    "cancelButton": "Cancel Reservation",
+    "cancelDialogTitle": "Cancel this reservation?",
+    "cancelDialogMessage": "This will cancel your reservation for {{medicine}} at {{pharmacy}}.",
+    "cancelConfirm": "Yes, Cancel It",
+    "cancelKeep": "Keep Reservation",
+    "cancelledToast": "Reservation cancelled"
+  },
+  "reservationStatus": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
+  },
+  "pharmacistLogin": {
+    "title": "Pharmacist Login",
+    "subtitle": "Manage your pharmacy's stock and details",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "submit": "Log in",
+    "submitting": "Logging in…",
+    "notPharmacistError": "This account isn't a pharmacist or admin account. Please check your email address or contact your administrator."
+  },
+  "pharmacistLayout": {
+    "title": "Pharmacist Dashboard",
+    "loggedInAs": "Logged in as {{name}}",
+    "logout": "Log out",
+    "navLabel": "Dashboard sections",
+    "tabs": { "stock": "Stock", "details": "Pharmacy Details", "reservations": "Reservations" }
+  },
+  "stockManager": {
+    "title": "Update Stock",
+    "subtitle": "Tap a medicine's status to toggle it. Changes save instantly.",
+    "searchLabel": "Search your medicines",
+    "searchPlaceholder": "Search your medicines…",
+    "loading": "Loading your medicines…",
+    "loadFailed": "We couldn't load your medicines: {{error}} Please refresh the page to try again.",
+    "noMatches": "No medicines match \"{{query}}\". Try a different search term.",
+    "priceLabelSr": "Price in rupees for {{medicine}}",
+    "priceCurrency": "Rs.",
+    "pricePlaceholder": "Price",
+    "updatedToast": "{{medicine}} updated"
+  },
+  "pharmacyDetails": {
+    "title": "Pharmacy Details",
+    "phoneLabel": "Phone number",
+    "servicesLabel": "Services (comma-separated)",
+    "servicesPlaceholder": "e.g. Home delivery, Vaccination",
+    "hoursLegend": "Opening hours",
+    "closed": "Closed",
+    "to": "to",
+    "save": "Save Changes",
+    "saving": "Saving…",
+    "loading": "Loading pharmacy details…",
+    "loadFailed": "We couldn't load your pharmacy details: {{error}} Please refresh the page to try again.",
+    "savedToast": "Pharmacy details saved"
+  },
+  "reservationsPharmacist": {
+    "title": "Customer Reservations",
+    "subtitle": "Accept or reject medicine reservations from customers.",
+    "loading": "Loading reservations…",
+    "loadFailed": "We couldn't load reservations: {{error}} Please refresh the page to try again.",
+    "empty": "No reservations yet.",
+    "accept": "Accept",
+    "reject": "Reject",
+    "acceptedToast": "Reservation accepted",
+    "rejectedToast": "Reservation rejected"
+  },
+  "requirePharmacist": {
+    "loading": "Loading…"
+  },
+  "errors": {
+    "generic": "Something went wrong on our end. Please try again.",
+    "network": "We couldn't connect. Please check your internet connection and try again.",
+    "codes": {
+      "VALIDATION_REQUIRED_FIELDS": "Please fill in all required fields and try again.",
+      "INVALID_CREDENTIALS": "That email or password isn't right. Please check and try again.",
+      "EMAIL_TAKEN": "An account with that email already exists. Try logging in instead.",
+      "FORBIDDEN": "You don't have permission to do that.",
+      "SESSION_EXPIRED": "Your session has expired. Please log in again.",
+      "NOT_FOUND": "We couldn't find that. It may have been removed.",
+      "OUT_OF_STOCK": "This medicine is currently out of stock at this pharmacy. Please try another pharmacy.",
+      "ALREADY_PROCESSED": "This reservation has already been handled and can no longer be changed.",
+      "DUPLICATE_ENTRY": "That entry already exists.",
+      "INVALID_STATUS": "That status isn't valid. Please refresh the page and try again.",
+      "SERVER_ERROR": "Something went wrong on our end. Please try again in a moment."
+    }
+  }
+}

@@ -6,6 +6,7 @@ import usersRoutes from './routes/users.js'
 import pharmaciesRoutes from './routes/pharmacies.js'
 import medicinesRoutes from './routes/medicines.js'
 import stockRoutes from './routes/stock.js'
+import reservationsRoutes from './routes/reservations.js'
 
 seedDatabase()
 
@@ -22,15 +23,18 @@ app.use('/api/users', usersRoutes)
 app.use('/api/pharmacies', pharmaciesRoutes)
 app.use('/api/medicines', medicinesRoutes)
 app.use('/api/stock', stockRoutes)
+app.use('/api/reservations', reservationsRoutes)
 
 app.use((req, res) => {
-  res.status(404).json({ error: 'Not found.' })
+  res.status(404).json({ error: 'Not found.', error_code: 'NOT_FOUND' })
 })
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error(err)
-  res.status(500).json({ error: 'Something went wrong on our end. Please try again.' })
+  res
+    .status(500)
+    .json({ error: 'Something went wrong on our end. Please try again.', error_code: 'SERVER_ERROR' })
 })
 
 app.listen(PORT, () => {

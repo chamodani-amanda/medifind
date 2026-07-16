@@ -1,9 +1,12 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { MapContainer, TileLayer, Marker, CircleMarker, Popup, useMap } from 'react-leaflet'
+import { useTranslation } from 'react-i18next'
 import 'leaflet/dist/leaflet.css'
 import '../utils/leafletIcons'
 import { getOpenStatus } from '../utils/openingHours'
 import { getStockStatus } from '../utils/stockStatus'
+import { useToast } from '../context/ToastContext'
+import ReservationDialog from './ReservationDialog'
 
 const SRI_LANKA_CENTER = [7.8731, 80.7718]
 
@@ -32,15 +35,28 @@ function FitBounds({ points }) {
   return null
 }
 
-export default function MapView({ medicineName, pharmacies, userCoords }) {
+export default function MapView({ medicine, pharmacies, userCoords }) {
+  const { t } = useTranslation()
+  const { showToast } = useToast()
+  const [reservingPharmacy, setReservingPharmacy] = useState(null)
+
   const points = useMemo(() => {
     const pts = pharmacies.map((p) => [p.latitude, p.longitude])
     if (userCoords) pts.push([userCoords.lat, userCoords.lng])
     return pts
   }, [pharmacies, userCoords])
 
+  function handleReserved(pharmacy) {
+    setReservingPharmacy(null)
+    showToast(t('results.reservedToast', { pharmacy: pharmacy.name }))
+  }
+
   return (
-    <div className="h-[500px] w-full overflow-hidden rounded-xl border-2 border-gray-200 dark:border-gray-700">
+    <div
+      className="h-125 w-full overflow-hidden rounded-xl border-2 border-gray-200 dark:border-gray-700"
+      role="application"
+      aria-label={t('viewToggle.map')}
+    >
       <MapContainer
         center={userCoords ? [userCoords.lat, userCoords.lng] : SRI_LANKA_CENTER}
         zoom={userCoords ? 13 : 7}
@@ -60,13 +76,14 @@ export default function MapView({ medicineName, pharmacies, userCoords }) {
             radius={9}
             pathOptions={{ color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9, weight: 2 }}
           >
-            <Popup>Your location</Popup>
+            <Popup>{t('location.yourLocation')}</Popup>
           </CircleMarker>
         )}
 
         {pharmacies.map((pharmacy) => {
           const openStatus = getOpenStatus(pharmacy.opening_hours)
           const stockInfo = getStockStatus(pharmacy.availability_status)
+          const canReserve = pharmacy.availability_status !== 'out_of_stock'
 
           return (
             <Marker key={pharmacy.id} position={[pharmacy.latitude, pharmacy.longitude]}>
@@ -74,12 +91,12 @@ export default function MapView({ medicineName, pharmacies, userCoords }) {
                 <div className="text-base">
                   <p className="text-lg font-semibold text-gray-900">{pharmacy.name}</p>
 
-                  {medicineName && (
+                  {medicine && (
                     <p className="mt-1">
                       <span
                         className={`inline-block rounded-full px-2 py-0.5 text-sm font-medium ${stockInfo.className}`}
                       >
-                        {medicineName}: {stockInfo.text}
+                        {medicine.brand_name}: {t(stockInfo.key)}
                       </span>
                     </p>
                   )}
@@ -92,23 +109,43 @@ export default function MapView({ medicineName, pharmacies, userCoords }) {
                     href={`tel:${pharmacy.phone}`}
                     className="mt-1 block font-medium text-blue-700 hover:underline"
                   >
-                    Call {pharmacy.phone}
+                    {t('results.call', { phone: pharmacy.phone })}
                   </a>
 
                   <a
                     href={getDirectionsUrl(pharmacy, userCoords)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex min-h-[44px] items-center rounded-lg bg-blue-700 px-3 py-2 font-medium text-white hover:bg-blue-800"
+                    className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-3 py-2 font-medium text-white hover:bg-blue-800"
                   >
-                    Get Directions
+                    {t('results.getDirections')}
                   </a>
+
+                  {canReserve && medicine && (
+                    <button
+                      type="button"
+                      onClick={() => setReservingPharmacy(pharmacy)}
+                      aria-label={`${t('results.reserve')}: ${medicine.brand_name} — ${pharmacy.name}`}
+                      className="mt-2 block w-full min-h-11 rounded-lg border-2 border-blue-700 px-3 py-2 font-medium text-blue-700 hover:bg-blue-50"
+                    >
+                      {t('results.reserve')}
+                    </button>
+                  )}
                 </div>
               </Popup>
             </Marker>
           )
         })}
       </MapContainer>
+
+      {reservingPharmacy && (
+        <ReservationDialog
+          medicine={medicine}
+          pharmacy={reservingPharmacy}
+          onClose={() => setReservingPharmacy(null)}
+          onReserved={() => handleReserved(reservingPharmacy)}
+        />
+      )}
     </div>
   )
 }
