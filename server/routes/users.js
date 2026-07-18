@@ -1,47 +1,71 @@
 import { Router } from 'express'
 import db from '../db/index.js'
 import { authenticate, requireRole } from '../middleware/auth.js'
+import { asyncHandler } from '../utils/asyncHandler.js'
 
 const router = Router()
 
 const PUBLIC_COLUMNS = 'id, name, email, role, pharmacy_id, created_at'
 
-router.get('/', authenticate, requireRole('admin'), (req, res) => {
-  res.json(db.prepare(`SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY id`).all())
-})
+router.get(
+  '/',
+  authenticate,
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const { rows } = await db.query(`SELECT ${PUBLIC_COLUMNS} FROM users ORDER BY id`)
+    res.json(rows)
+  }),
+)
 
-router.get('/me', authenticate, (req, res) => {
-  const user = db.prepare(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ?`).get(req.user.id)
-  if (!user) return res.status(404).json({ error: 'User not found.' })
-  res.json(user)
-})
+router.get(
+  '/me',
+  authenticate,
+  asyncHandler(async (req, res) => {
+    const { rows } = await db.query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [req.user.id])
+    if (!rows[0]) return res.status(404).json({ error: 'User not found.' })
+    res.json(rows[0])
+  }),
+)
 
-router.get('/:id', authenticate, requireRole('admin'), (req, res) => {
-  const user = db.prepare(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ?`).get(req.params.id)
-  if (!user) return res.status(404).json({ error: 'User not found.' })
-  res.json(user)
-})
+router.get(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const { rows } = await db.query(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = $1`, [req.params.id])
+    if (!rows[0]) return res.status(404).json({ error: 'User not found.' })
+    res.json(rows[0])
+  }),
+)
 
-router.put('/:id', authenticate, requireRole('admin'), (req, res) => {
-  const existing = db.prepare('SELECT id FROM users WHERE id = ?').get(req.params.id)
-  if (!existing) return res.status(404).json({ error: 'User not found.' })
+router.put(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const { rows: currentRows } = await db.query('SELECT * FROM users WHERE id = $1', [req.params.id])
+    const current = currentRows[0]
+    if (!current) return res.status(404).json({ error: 'User not found.' })
 
-  const { name, role, pharmacy_id } = req.body || {}
-  const current = db.prepare('SELECT * FROM users WHERE id = ?').get(req.params.id)
+    const { name, role, pharmacy_id } = req.body || {}
+    const { rows } = await db.query(
+      `UPDATE users SET name = $1, role = $2, pharmacy_id = $3 WHERE id = $4
+       RETURNING ${PUBLIC_COLUMNS}`,
+      [name ?? current.name, role ?? current.role, pharmacy_id ?? current.pharmacy_id, req.params.id],
+    )
+    res.json(rows[0])
+  }),
+)
 
-  db.prepare('UPDATE users SET name = ?, role = ?, pharmacy_id = ? WHERE id = ?').run(
-    name ?? current.name,
-    role ?? current.role,
-    pharmacy_id ?? current.pharmacy_id,
-    req.params.id,
-  )
-  res.json(db.prepare(`SELECT ${PUBLIC_COLUMNS} FROM users WHERE id = ?`).get(req.params.id))
-})
-
-router.delete('/:id', authenticate, requireRole('admin'), (req, res) => {
-  const result = db.prepare('DELETE FROM users WHERE id = ?').run(req.params.id)
-  if (result.changes === 0) return res.status(404).json({ error: 'User not found.' })
-  res.status(204).end()
-})
+router.delete(
+  '/:id',
+  authenticate,
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const result = await db.query('DELETE FROM users WHERE id = $1', [req.params.id])
+    if (result.rowCount === 0) return res.status(404).json({ error: 'User not found.' })
+    res.status(204).end()
+  }),
+)
 
 export default router

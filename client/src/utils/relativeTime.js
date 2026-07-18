@@ -1,6 +1,7 @@
 import i18n from '../i18n'
 
-// SQLite's datetime('now') returns UTC as "YYYY-MM-DD HH:MM:SS" with no offset marker.
+// The server stores/returns timestamps as "YYYY-MM-DD HH:MM:SS" UTC text (no
+// offset marker) so this parsing works the same regardless of DB backend.
 export function formatRelativeTime(sqliteUtcString) {
   if (!sqliteUtcString) return i18n.t('relativeTime.unknown')
 

@@ -20,6 +20,9 @@ i18n.use(initReactI18next).init({
 
 i18n.on('languageChanged', (lng) => {
   localStorage.setItem(STORAGE_KEY, lng)
+  document.documentElement.setAttribute('lang', lng)
 })
+
+document.documentElement.setAttribute('lang', i18n.language)
 
 export default i18n

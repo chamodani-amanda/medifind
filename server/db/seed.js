@@ -131,108 +131,132 @@ const medicines = [
   { brand_name: 'Piriton', generic_name: 'Chlorpheniramine Maleate', description: 'Antihistamine for colds and allergies' },
 ]
 
+// pharmacyIndex refers to a position in the `pharmacies` array above, resolved
+// to a real inserted id at seed time — see the note on seedDatabase() below
+// for why this can't just be a hardcoded id.
 const users = [
   {
     name: 'Admin User',
     email: 'admin@medifind.lk',
     password: 'Admin@123',
     role: 'admin',
-    pharmacy_id: null,
+    pharmacyIndex: null,
   },
   {
     name: 'Kamal Perera',
     email: 'pharmacist.colombo@medifind.lk',
     password: 'Pharmacist@123',
     role: 'pharmacist',
-    pharmacy_id: 1, // Colombo General Pharmacy
+    pharmacyIndex: 0, // Colombo General Pharmacy
   },
   {
     name: 'Nirosha Thevarajah',
     email: 'pharmacist.jaffna@medifind.lk',
     password: 'Pharmacist@123',
     role: 'pharmacist',
-    pharmacy_id: 7, // Jaffna Town Pharmacy
+    pharmacyIndex: 6, // Jaffna Town Pharmacy
   },
   {
     name: 'Sample Customer',
     email: 'customer@medifind.lk',
     password: 'Customer@123',
     role: 'customer',
-    pharmacy_id: null,
+    pharmacyIndex: null,
   },
 ]
 
 const STATUSES = ['in_stock', 'low_stock', 'out_of_stock']
 
-function seedDatabase() {
-  const medicineCount = db.prepare('SELECT COUNT(*) AS count FROM medicines').get().count
-  if (medicineCount > 0) {
+// Only seeds an empty `medicines` table, so it's safe to call on every server
+// boot (fresh DB) and a no-op on one that's already been seeded. Inserted ids
+// are captured via RETURNING rather than assumed to start at 1: a Postgres
+// SERIAL sequence advances even on a rolled-back insert (e.g. a previous
+// failed seed attempt), so "fresh empty tables" doesn't guarantee "ids 1..N".
+async function seedDatabase() {
+  const {
+    rows: [{ count }],
+  } = await db.query('SELECT COUNT(*) AS count FROM medicines')
+  if (Number(count) > 0) {
     return false
   }
 
-  const insertPharmacy = db.prepare(`
-    INSERT INTO pharmacies (name, address, latitude, longitude, phone, opening_hours, services)
-    VALUES (@name, @address, @latitude, @longitude, @phone, @opening_hours, @services)
-  `)
-  const insertMedicine = db.prepare(`
-    INSERT INTO medicines (brand_name, generic_name, description)
-    VALUES (@brand_name, @generic_name, @description)
-  `)
-  const insertUser = db.prepare(`
-    INSERT INTO users (name, email, password_hash, role, pharmacy_id)
-    VALUES (@name, @email, @password_hash, @role, @pharmacy_id)
-  `)
-  const insertStock = db.prepare(`
-    INSERT INTO pharmacy_stock (pharmacy_id, medicine_id, availability_status, price)
-    VALUES (@pharmacy_id, @medicine_id, @availability_status, @price)
-  `)
+  const client = await db.connect()
+  try {
+    await client.query('BEGIN')
 
-  const seedTransaction = db.transaction(() => {
+    const pharmacyIds = []
     for (const pharmacy of pharmacies) {
-      insertPharmacy.run({ ...pharmacy, opening_hours: JSON.stringify(pharmacy.opening_hours) })
+      const { rows } = await client.query(
+        `INSERT INTO pharmacies (name, address, latitude, longitude, phone, opening_hours, services)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         RETURNING id`,
+        [
+          pharmacy.name,
+          pharmacy.address,
+          pharmacy.latitude,
+          pharmacy.longitude,
+          pharmacy.phone,
+          JSON.stringify(pharmacy.opening_hours),
+          pharmacy.services,
+        ],
+      )
+      pharmacyIds.push(rows[0].id)
     }
-    for (const medicine of medicines) insertMedicine.run(medicine)
+
+    const medicineIds = []
+    for (const medicine of medicines) {
+      const { rows } = await client.query(
+        'INSERT INTO medicines (brand_name, generic_name, description) VALUES ($1, $2, $3) RETURNING id',
+        [medicine.brand_name, medicine.generic_name, medicine.description],
+      )
+      medicineIds.push(rows[0].id)
+    }
 
     for (const user of users) {
-      insertUser.run({
-        name: user.name,
-        email: user.email,
-        password_hash: bcrypt.hashSync(user.password, 10),
-        role: user.role,
-        pharmacy_id: user.pharmacy_id,
-      })
+      const pharmacyId = user.pharmacyIndex == null ? null : pharmacyIds[user.pharmacyIndex]
+      await client.query(
+        `INSERT INTO users (name, email, password_hash, role, pharmacy_id)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [user.name, user.email, bcrypt.hashSync(user.password, 10), user.role, pharmacyId],
+      )
     }
 
     // Give every pharmacy stock rows for a realistic random subset of medicines.
     let seedCounter = 0
-    for (let pharmacyId = 1; pharmacyId <= pharmacies.length; pharmacyId++) {
-      for (let medicineId = 1; medicineId <= medicines.length; medicineId++) {
+    for (let pharmacyIndex = 0; pharmacyIndex < pharmacyIds.length; pharmacyIndex++) {
+      for (let medicineIndex = 0; medicineIndex < medicineIds.length; medicineIndex++) {
         seedCounter++
         // Skip roughly a third of combinations so not every pharmacy stocks every medicine.
         if (seedCounter % 3 === 0) continue
 
         const status = STATUSES[seedCounter % STATUSES.length]
-        const basePrice = 50 + ((medicineId * 37 + pharmacyId * 11) % 950)
+        const basePrice = 50 + (((medicineIndex + 1) * 37 + (pharmacyIndex + 1) * 11) % 950)
         const price = status === 'out_of_stock' ? null : Math.round(basePrice / 5) * 5
 
-        insertStock.run({
-          pharmacy_id: pharmacyId,
-          medicine_id: medicineId,
-          availability_status: status,
-          price,
-        })
+        await client.query(
+          `INSERT INTO pharmacy_stock (pharmacy_id, medicine_id, availability_status, price)
+           VALUES ($1, $2, $3, $4)`,
+          [pharmacyIds[pharmacyIndex], medicineIds[medicineIndex], status, price],
+        )
       }
     }
-  })
 
-  seedTransaction()
+    await client.query('COMMIT')
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  } finally {
+    client.release()
+  }
+
   return true
 }
 
 const isMainModule = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])
 if (isMainModule) {
-  const seeded = seedDatabase()
+  const seeded = await seedDatabase()
   console.log(seeded ? 'Database seeded.' : 'Database already has data, skipped seeding.')
+  await db.end()
 }
 
 export default seedDatabase
