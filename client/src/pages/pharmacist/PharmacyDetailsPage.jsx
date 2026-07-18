@@ -4,10 +4,7 @@ import { apiFetch } from '../../api'
 import { translateError } from '../../utils/translateError'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
-
-const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
-const DEFAULT_OPEN = '08:00'
-const DEFAULT_CLOSE = '20:00'
+import OpeningHoursEditor from '../../components/OpeningHoursEditor'
 
 export default function PharmacyDetailsPage() {
   const { t } = useTranslation()
@@ -45,17 +42,6 @@ export default function PharmacyDetailsPage() {
       ignore = true
     }
   }, [user.pharmacy_id])
-
-  function toggleDay(key) {
-    setHours((current) => ({
-      ...current,
-      [key]: current[key] ? null : { open: DEFAULT_OPEN, close: DEFAULT_CLOSE },
-    }))
-  }
-
-  function updateDayTime(key, field, value) {
-    setHours((current) => ({ ...current, [key]: { ...current[key], [field]: value } }))
-  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -125,61 +111,7 @@ export default function PharmacyDetailsPage() {
           />
         </div>
 
-        <fieldset>
-          <legend className="mb-3 text-lg font-medium text-gray-900 dark:text-gray-100">
-            {t('pharmacyDetails.hoursLegend')}
-          </legend>
-          <div className="space-y-3">
-            {DAY_KEYS.map((key) => {
-              const schedule = hours[key]
-              const dayLabel = t(`days.${key}`)
-              return (
-                <div
-                  key={key}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 p-3 dark:border-gray-700"
-                >
-                  <label className="flex min-h-11 w-36 items-center gap-2 text-lg text-gray-900 dark:text-gray-100">
-                    <input
-                      type="checkbox"
-                      checked={!!schedule}
-                      onChange={() => toggleDay(key)}
-                      className="h-6 w-6"
-                    />
-                    {dayLabel}
-                  </label>
-
-                  {schedule ? (
-                    <div className="flex items-center gap-2">
-                      <label htmlFor={`${key}-open`} className="sr-only">
-                        {t('pharmacyDetails.to')} ({dayLabel})
-                      </label>
-                      <input
-                        id={`${key}-open`}
-                        type="time"
-                        value={schedule.open}
-                        onChange={(e) => updateDayTime(key, 'open', e.target.value)}
-                        className="h-11 rounded-lg border-2 border-gray-400 px-2 text-lg text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-                      />
-                      <span className="text-gray-600 dark:text-gray-400">{t('pharmacyDetails.to')}</span>
-                      <label htmlFor={`${key}-close`} className="sr-only">
-                        {t('pharmacyDetails.to')} ({dayLabel})
-                      </label>
-                      <input
-                        id={`${key}-close`}
-                        type="time"
-                        value={schedule.close}
-                        onChange={(e) => updateDayTime(key, 'close', e.target.value)}
-                        className="h-11 rounded-lg border-2 border-gray-400 px-2 text-lg text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-                      />
-                    </div>
-                  ) : (
-                    <span className="text-lg text-gray-600 dark:text-gray-400">{t('pharmacyDetails.closed')}</span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-        </fieldset>
+        <OpeningHoursEditor hours={hours} onChange={setHours} />
 
         <button
           type="submit"

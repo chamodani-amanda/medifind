@@ -3,15 +3,19 @@ import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../../api'
 import { translateError } from '../../utils/translateError'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import StockRow from './StockRow'
+import AddMedicineDialog from './AddMedicineDialog'
 
 export default function StockManagerPage() {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { showToast } = useToast()
   const [medicines, setMedicines] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [query, setQuery] = useState('')
+  const [showAddDialog, setShowAddDialog] = useState(false)
 
   useEffect(() => {
     let ignore = false
@@ -37,6 +41,28 @@ export default function StockManagerPage() {
       (m) => m.brand_name.toLowerCase().includes(q) || m.generic_name.toLowerCase().includes(q),
     )
   }, [medicines, query])
+
+  // New medicines start with no stock at this pharmacy — same shape the
+  // /pharmacies/:id/stock LEFT JOIN would give it — so it drops straight
+  // into the existing list, ready for the usual toggle-to-stock-it flow.
+  function handleMedicineAdded(newMedicine) {
+    setMedicines((current) =>
+      [
+        ...current,
+        {
+          medicine_id: newMedicine.id,
+          brand_name: newMedicine.brand_name,
+          generic_name: newMedicine.generic_name,
+          stock_id: null,
+          availability_status: 'out_of_stock',
+          price: null,
+          last_updated: null,
+        },
+      ].sort((a, b) => a.brand_name.localeCompare(b.brand_name)),
+    )
+    setShowAddDialog(false)
+    showToast(t('stockManager.addedToast', { medicine: newMedicine.brand_name }))
+  }
 
   return (
     <div>
@@ -79,9 +105,24 @@ export default function StockManagerPage() {
       )}
 
       {!loading && !error && medicines.length > 0 && filtered.length === 0 && (
-        <p className="mt-6 text-lg text-gray-600 dark:text-gray-400">
-          {t('stockManager.noMatches', { query })}
-        </p>
+        <div className="mt-6 space-y-3">
+          <p className="text-lg text-gray-600 dark:text-gray-400">{t('stockManager.noMatches', { query })}</p>
+          <button
+            type="button"
+            onClick={() => setShowAddDialog(true)}
+            className="min-h-11 rounded-lg border-2 border-blue-700 px-4 py-2 text-lg font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950"
+          >
+            {t('stockManager.addMedicineButton')}
+          </button>
+        </div>
+      )}
+
+      {showAddDialog && (
+        <AddMedicineDialog
+          initialBrandName={query}
+          onClose={() => setShowAddDialog(false)}
+          onAdded={handleMedicineAdded}
+        />
       )}
     </div>
   )

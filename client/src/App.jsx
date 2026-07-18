@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import MedicineSearchPage from './components/MedicineSearchPage'
 import MyReservationsPage from './pages/MyReservationsPage'
 import PharmacistLoginPage from './pages/pharmacist/PharmacistLoginPage'
+import PharmacistRegisterPage from './pages/pharmacist/PharmacistRegisterPage'
 import PharmacistLayout from './pages/pharmacist/PharmacistLayout'
 import RequirePharmacist from './pages/pharmacist/RequirePharmacist'
 import StockManagerPage from './pages/pharmacist/StockManagerPage'
@@ -14,6 +15,7 @@ function App() {
       <Route path="/" element={<MedicineSearchPage />} />
       <Route path="/reservations" element={<MyReservationsPage />} />
       <Route path="/pharmacist/login" element={<PharmacistLoginPage />} />
+      <Route path="/pharmacist/register" element={<PharmacistRegisterPage />} />
       <Route
         path="/pharmacist"
         element={

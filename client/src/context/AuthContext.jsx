@@ -25,16 +25,36 @@ export function AuthProvider({ children }) {
       .finally(() => setInitializing(false))
   }, [])
 
-  const login = useCallback(async (email, password) => {
-    const data = await apiFetch('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    })
+  const applySession = useCallback((data) => {
     localStorage.setItem(TOKEN_KEY, data.token)
     setAuthToken(data.token)
     setUser(data.user)
     return data.user
   }, [])
+
+  const login = useCallback(
+    async (email, password) => {
+      const data = await apiFetch('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
+      return applySession(data)
+    },
+    [applySession],
+  )
+
+  // Registers a new pharmacy + its pharmacist account in one call and logs
+  // them straight in, same as login() — see PharmacistRegisterPage.
+  const registerPharmacy = useCallback(
+    async (payload) => {
+      const data = await apiFetch('/auth/register-pharmacy', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+      return applySession(data)
+    },
+    [applySession],
+  )
 
   const logout = useCallback(() => {
     localStorage.removeItem(TOKEN_KEY)
@@ -43,7 +63,9 @@ export function AuthProvider({ children }) {
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, initializing, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, initializing, login, registerPharmacy, logout }}>
+      {children}
+    </AuthContext.Provider>
   )
 }
 

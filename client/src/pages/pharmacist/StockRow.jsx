@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../../api'
 import { translateError } from '../../utils/translateError'
 import { useToast } from '../../context/ToastContext'
+import ConfirmDialog from '../../components/ConfirmDialog'
 
 const PRICE_SAVE_DELAY_MS = 600
 
@@ -11,7 +12,10 @@ export default function StockRow({ pharmacyId, medicine }) {
   const { showToast } = useToast()
   const [status, setStatus] = useState(medicine.availability_status)
   const [price, setPrice] = useState(medicine.price ?? '')
+  const [stockId, setStockId] = useState(medicine.stock_id ?? null)
   const [saving, setSaving] = useState(false)
+  const [showRemoveConfirm, setShowRemoveConfirm] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const priceDebounceRef = useRef(null)
 
   useEffect(() => () => clearTimeout(priceDebounceRef.current), [])
@@ -21,7 +25,7 @@ export default function StockRow({ pharmacyId, medicine }) {
   async function save(nextStatus, nextPrice) {
     setSaving(true)
     try {
-      await apiFetch('/stock/upsert', {
+      const updated = await apiFetch('/stock/upsert', {
         method: 'PUT',
         body: JSON.stringify({
           pharmacy_id: pharmacyId,
@@ -30,6 +34,7 @@ export default function StockRow({ pharmacyId, medicine }) {
           price: nextPrice === '' ? null : Number(nextPrice),
         }),
       })
+      setStockId(updated.id)
       showToast(t('stockManager.updatedToast', { medicine: medicine.brand_name }))
     } catch (err) {
       showToast(translateError(err), 'error')
@@ -51,6 +56,25 @@ export default function StockRow({ pharmacyId, medicine }) {
     setPrice(value)
     if (priceDebounceRef.current) clearTimeout(priceDebounceRef.current)
     priceDebounceRef.current = setTimeout(() => save(status, value), PRICE_SAVE_DELAY_MS)
+  }
+
+  // Distinct from toggling to "out of stock": this deletes the stock row
+  // entirely (clearing price too), so a pharmacy that never carries this
+  // medicine doesn't linger in their list with stale data.
+  async function handleRemove() {
+    setRemoving(true)
+    try {
+      await apiFetch(`/stock/${stockId}`, { method: 'DELETE' })
+      setStatus('out_of_stock')
+      setPrice('')
+      setStockId(null)
+      setShowRemoveConfirm(false)
+      showToast(t('stockManager.removedToast', { medicine: medicine.brand_name }))
+    } catch (err) {
+      showToast(translateError(err), 'error')
+    } finally {
+      setRemoving(false)
+    }
   }
 
   const statusLabel = t(isInStock ? 'stockStatus.in_stock' : 'stockStatus.out_of_stock')
@@ -92,7 +116,29 @@ export default function StockRow({ pharmacyId, medicine }) {
         >
           {statusLabel}
         </button>
+
+        {stockId != null && (
+          <button
+            type="button"
+            onClick={() => setShowRemoveConfirm(true)}
+            className="min-h-11 rounded-lg border-2 border-gray-400 px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-500 dark:text-gray-300 dark:hover:bg-gray-700"
+          >
+            {t('stockManager.removeButton')}
+          </button>
+        )}
       </div>
+
+      {showRemoveConfirm && (
+        <ConfirmDialog
+          title={t('stockManager.removeConfirmTitle')}
+          message={t('stockManager.removeConfirmMessage', { medicine: medicine.brand_name })}
+          confirmLabel={t('stockManager.removeConfirm')}
+          cancelLabel={t('stockManager.removeKeep')}
+          confirming={removing}
+          onConfirm={handleRemove}
+          onClose={() => setShowRemoveConfirm(false)}
+        />
+      )}
     </li>
   )
 }

@@ -74,14 +74,29 @@ router.get(
   }),
 )
 
+// Pharmacists can add a medicine that's missing from the catalogue (it then
+// becomes searchable by everyone, same as the seeded ones), not just admins.
 router.post(
   '/',
   authenticate,
-  requireRole('admin'),
+  requireRole('pharmacist', 'admin'),
   asyncHandler(async (req, res) => {
     const { brand_name, generic_name, description } = req.body || {}
     if (!brand_name || !generic_name) {
-      return res.status(400).json({ error: 'Brand name and generic name are required.' })
+      return res
+        .status(400)
+        .json({ error: 'Brand name and generic name are required.', error_code: 'VALIDATION_REQUIRED_FIELDS' })
+    }
+
+    const { rows: existing } = await db.query(
+      'SELECT id FROM medicines WHERE LOWER(brand_name) = LOWER($1) AND LOWER(generic_name) = LOWER($2)',
+      [brand_name, generic_name],
+    )
+    if (existing[0]) {
+      return res.status(409).json({
+        error: 'A medicine with that brand and generic name already exists in the catalogue.',
+        error_code: 'DUPLICATE_ENTRY',
+      })
     }
 
     const { rows } = await db.query(

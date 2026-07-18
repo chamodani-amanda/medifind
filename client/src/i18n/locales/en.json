@@ -142,7 +142,44 @@
     "passwordLabel": "Password",
     "submit": "Log in",
     "submitting": "Logging in…",
-    "notPharmacistError": "This account isn't a pharmacist or admin account. Please check your email address or contact your administrator."
+    "notPharmacistError": "This account isn't a pharmacist or admin account. Please check your email address or contact your administrator.",
+    "registerLink": "Register your pharmacy"
+  },
+  "pharmacistRegister": {
+    "title": "Register Your Pharmacy",
+    "subtitle": "Create an account to list your pharmacy and manage its stock.",
+    "contactLegend": "Your details",
+    "nameLabel": "Your name",
+    "nameError": "Please enter your name.",
+    "emailLabel": "Email",
+    "emailError": "Please enter a valid email address.",
+    "passwordLabel": "Password",
+    "passwordHint": "At least 8 characters.",
+    "passwordError": "Password must be at least 8 characters long.",
+    "confirmPasswordLabel": "Confirm password",
+    "confirmPasswordError": "Passwords don't match. Please re-enter them.",
+    "pharmacyLegend": "Pharmacy details",
+    "pharmacyNameLabel": "Pharmacy name",
+    "pharmacyNameError": "Please enter your pharmacy's name.",
+    "addressLabel": "Address",
+    "addressError": "Please enter your pharmacy's address.",
+    "phoneLabel": "Phone number",
+    "locationLegend": "Pharmacy location",
+    "locationHint": "Tap or click the map to set your pharmacy's location, or enter the coordinates yourself.",
+    "latitudeLabel": "Latitude",
+    "longitudeLabel": "Longitude",
+    "locationError": "Please set your pharmacy's location on the map or enter coordinates.",
+    "submit": "Register Pharmacy",
+    "submitting": "Registering…",
+    "backToLogin": "Already have an account? Log in"
+  },
+  "locationPicker": {
+    "mapLabel": "Map for choosing your pharmacy's location"
+  },
+  "openingHoursEditor": {
+    "legend": "Opening hours",
+    "closed": "Closed",
+    "to": "to"
   },
   "pharmacistLayout": {
     "title": "Pharmacist Dashboard",
@@ -162,16 +199,30 @@
     "priceLabelSr": "Price in rupees for {{medicine}}",
     "priceCurrency": "Rs.",
     "pricePlaceholder": "Price",
-    "updatedToast": "{{medicine}} updated"
+    "updatedToast": "{{medicine}} updated",
+    "addMedicineButton": "Can't find it? Add a new medicine",
+    "addMedicineTitle": "Add a New Medicine",
+    "addMedicineSubtitle": "This will be added to the shared catalogue so customers can search for it too.",
+    "brandNameLabel": "Brand name",
+    "brandNameError": "Please enter the medicine's brand name.",
+    "genericNameLabel": "Generic name",
+    "genericNameError": "Please enter the medicine's generic name.",
+    "descriptionLabel": "Description (optional)",
+    "addSubmit": "Add Medicine",
+    "addSubmitting": "Adding…",
+    "addedToast": "{{medicine}} added to the catalogue",
+    "removeButton": "Remove",
+    "removeConfirmTitle": "Remove this medicine from your stock?",
+    "removeConfirmMessage": "This clears {{medicine}}'s stock status and price at your pharmacy. You can add it again anytime.",
+    "removeConfirm": "Yes, Remove It",
+    "removeKeep": "Keep It",
+    "removedToast": "{{medicine}} removed from your stock"
   },
   "pharmacyDetails": {
     "title": "Pharmacy Details",
     "phoneLabel": "Phone number",
     "servicesLabel": "Services (comma-separated)",
     "servicesPlaceholder": "e.g. Home delivery, Vaccination",
-    "hoursLegend": "Opening hours",
-    "closed": "Closed",
-    "to": "to",
     "save": "Save Changes",
     "saving": "Saving…",
     "loading": "Loading pharmacy details…",
@@ -206,7 +257,9 @@
       "ALREADY_PROCESSED": "This reservation has already been handled and can no longer be changed.",
       "DUPLICATE_ENTRY": "That entry already exists.",
       "INVALID_STATUS": "That status isn't valid. Please refresh the page and try again.",
-      "SERVER_ERROR": "Something went wrong on our end. Please try again in a moment."
+      "SERVER_ERROR": "Something went wrong on our end. Please try again in a moment.",
+      "VALIDATION_WEAK_PASSWORD": "Password must be at least 8 characters long.",
+      "VALIDATION_INVALID_LOCATION": "Please choose a valid location for your pharmacy."
     }
   }
 }

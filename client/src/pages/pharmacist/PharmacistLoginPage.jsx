@@ -104,7 +104,13 @@ export default function PharmacistLoginPage() {
           </button>
         </form>
 
-        <Link to="/" className="mt-6 inline-block text-lg text-blue-700 hover:underline dark:text-blue-400">
+        <Link
+          to="/pharmacist/register"
+          className="mt-6 block text-lg text-blue-700 hover:underline dark:text-blue-400"
+        >
+          {t('pharmacistLogin.registerLink')}
+        </Link>
+        <Link to="/" className="mt-3 block text-lg text-blue-700 hover:underline dark:text-blue-400">
           {t('nav.backToSearch')}
         </Link>
       </div>
