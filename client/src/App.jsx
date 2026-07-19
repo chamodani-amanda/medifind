@@ -8,14 +8,22 @@ import RequirePharmacist from './pages/pharmacist/RequirePharmacist'
 import StockManagerPage from './pages/pharmacist/StockManagerPage'
 import PharmacyDetailsPage from './pages/pharmacist/PharmacyDetailsPage'
 import PharmacistReservationsPage from './pages/pharmacist/ReservationsPage'
+import PublicLayout from './layouts/PublicLayout'
+import AuthLayout from './layouts/AuthLayout'
 
 function App() {
   return (
     <Routes>
-      <Route path="/" element={<MedicineSearchPage />} />
-      <Route path="/reservations" element={<MyReservationsPage />} />
-      <Route path="/pharmacist/login" element={<PharmacistLoginPage />} />
-      <Route path="/pharmacist/register" element={<PharmacistRegisterPage />} />
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<MedicineSearchPage />} />
+        <Route path="/reservations" element={<MyReservationsPage />} />
+      </Route>
+
+      <Route element={<AuthLayout />}>
+        <Route path="/pharmacist/login" element={<PharmacistLoginPage />} />
+        <Route path="/pharmacist/register" element={<PharmacistRegisterPage />} />
+      </Route>
+
       <Route
         path="/pharmacist"
         element={

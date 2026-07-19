@@ -78,24 +78,37 @@ export default function SearchBar({ onSelectMedicine }) {
       <label htmlFor={INPUT_ID} className="mb-2 block text-lg font-medium text-gray-900 dark:text-gray-100">
         {t('search.label')}
       </label>
-      <input
-        id={INPUT_ID}
-        type="text"
-        role="combobox"
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-controls={LISTBOX_ID}
-        aria-autocomplete="list"
-        aria-activedescendant={activeIndex >= 0 ? `${LISTBOX_ID}-option-${activeIndex}` : undefined}
-        autoComplete="off"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={handleKeyDown}
-        onFocus={() => suggestions.length > 0 && setIsOpen(true)}
-        onBlur={() => setTimeout(() => setIsOpen(false), 100)}
-        placeholder={t('search.placeholder')}
-        className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 placeholder-gray-500 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
-      />
+      <div className="relative">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          className="pointer-events-none absolute left-4 top-1/2 h-6 w-6 -translate-y-1/2 text-gray-400 dark:text-gray-500"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <circle cx="11" cy="11" r="7" strokeLinecap="round" strokeLinejoin="round" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id={INPUT_ID}
+          type="text"
+          role="combobox"
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-controls={LISTBOX_ID}
+          aria-autocomplete="list"
+          aria-activedescendant={activeIndex >= 0 ? `${LISTBOX_ID}-option-${activeIndex}` : undefined}
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onFocus={() => suggestions.length > 0 && setIsOpen(true)}
+          onBlur={() => setTimeout(() => setIsOpen(false), 100)}
+          placeholder={t('search.placeholder')}
+          className="h-14 w-full rounded-xl border-2 border-gray-300 pl-12 pr-4 text-xl text-gray-900 placeholder-gray-500 shadow-sm transition-shadow focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+        />
+      </div>
 
       {loading && (
         <p className="mt-1 text-base text-gray-600 dark:text-gray-400" aria-live="polite">
@@ -108,7 +121,7 @@ export default function SearchBar({ onSelectMedicine }) {
           id={LISTBOX_ID}
           role="listbox"
           aria-label={t('search.label')}
-          className="absolute z-10 mt-2 w-full overflow-hidden rounded-lg border border-gray-300 bg-white shadow-lg dark:border-gray-600 dark:bg-gray-800"
+          className="absolute z-10 mt-2 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg dark:border-gray-600 dark:bg-gray-800"
         >
           {suggestions.map((medicine, index) => (
             <li
@@ -118,7 +131,7 @@ export default function SearchBar({ onSelectMedicine }) {
               aria-selected={index === activeIndex}
               onMouseDown={() => selectMedicine(medicine)}
               className={`flex min-h-11 cursor-pointer items-center px-4 py-3 text-lg ${
-                index === activeIndex ? 'bg-blue-100 dark:bg-blue-900' : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                index === activeIndex ? 'bg-brand-100 dark:bg-brand-900' : 'hover:bg-gray-100 dark:hover:bg-gray-700'
               }`}
             >
               <span className="font-semibold text-gray-900 dark:text-gray-100">{medicine.brand_name}</span>
@@ -131,7 +144,7 @@ export default function SearchBar({ onSelectMedicine }) {
       {isOpen && !loading && searchError && (
         <div
           role="alert"
-          className="absolute z-10 mt-2 w-full rounded-lg border border-red-300 bg-red-50 p-4 text-lg text-red-700 shadow-lg dark:border-red-800 dark:bg-red-950 dark:text-red-300"
+          className="absolute z-10 mt-2 w-full rounded-xl border border-red-300 bg-red-50 p-4 text-lg text-red-700 shadow-lg dark:border-red-800 dark:bg-red-950 dark:text-red-300"
         >
           {searchError}
         </div>
@@ -140,7 +153,7 @@ export default function SearchBar({ onSelectMedicine }) {
       {isOpen && !loading && !searchError && suggestions.length === 0 && query.trim() && (
         <div
           role="status"
-          className="absolute z-10 mt-2 w-full rounded-lg border border-gray-300 bg-white p-4 text-lg text-gray-700 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
+          className="absolute z-10 mt-2 w-full rounded-xl border border-gray-300 bg-white p-4 text-lg text-gray-700 shadow-lg dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300"
         >
           {t('search.noResults', { query })}
         </div>

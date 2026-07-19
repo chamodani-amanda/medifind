@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+@theme {
+  /* Calm healthcare teal — replaces the old ad-hoc blue-700 accent
+     everywhere (buttons, links, focus rings, active states). Values are
+     Tailwind's own teal scale, exposed under a semantic name so the palette
+     is defined once and reused, per the redesign brief. */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-300: #5eead4;
+  --color-brand-400: #2dd4bf;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+}
+
 :root {
   color-scheme: light dark;
 }
@@ -13,4 +31,72 @@ body {
    touch targets) proportionally, so large mode doesn't need per-component classes. */
 html[data-text-size="large"] {
   font-size: 120%;
+}
+
+/* Leaflet renders its popup chrome outside React's control, so this is the
+   only way to align it with the app's card language (rounded corners,
+   consistent shadow) — additive styling only, no behavior change. */
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.leaflet-popup-content {
+  margin: 0.85rem 1rem;
+}
+
+@keyframes dialog-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dialog-panel-animate {
+  animation: dialog-fade-in 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog-panel-animate {
+    animation: none;
+  }
+}
+
+/* Decorative healthcare-feeling backdrops (hero, auth pages): soft,
+   low-saturation brand-teal blobs built from layered radial gradients. The
+   gradients' own transparent falloff gives the "blurred" softness — no
+   filter:blur, so there's no need to clip an oversized element (which would
+   risk cutting off SearchBar's suggestion dropdown on the hero). Both are
+   always paired with a semi-transparent white/gray overlay in the markup so
+   text contrast is unaffected — see WCAG_CONTRAST_AUDIT.md. */
+.hero-backdrop {
+  background-image:
+    radial-gradient(600px circle at 15% 20%, rgba(153, 246, 228, 0.45), transparent 65%),
+    radial-gradient(520px circle at 85% 10%, rgba(94, 234, 212, 0.35), transparent 60%),
+    radial-gradient(700px circle at 50% 100%, rgba(204, 251, 241, 0.5), transparent 70%);
+}
+
+.auth-backdrop {
+  background-image:
+    radial-gradient(480px circle at 8% 8%, rgba(153, 246, 228, 0.3), transparent 65%),
+    radial-gradient(480px circle at 92% 92%, rgba(94, 234, 212, 0.25), transparent 65%);
+}
+
+@media (prefers-color-scheme: dark) {
+  .hero-backdrop {
+    background-image:
+      radial-gradient(600px circle at 15% 20%, rgba(15, 118, 110, 0.35), transparent 65%),
+      radial-gradient(520px circle at 85% 10%, rgba(13, 148, 136, 0.28), transparent 60%),
+      radial-gradient(700px circle at 50% 100%, rgba(17, 94, 89, 0.4), transparent 70%);
+  }
+
+  .auth-backdrop {
+    background-image:
+      radial-gradient(480px circle at 8% 8%, rgba(15, 118, 110, 0.25), transparent 65%),
+      radial-gradient(480px circle at 92% 92%, rgba(13, 148, 136, 0.2), transparent 65%);
+  }
 }

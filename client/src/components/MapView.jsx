@@ -53,7 +53,7 @@ export default function MapView({ medicine, pharmacies, userCoords }) {
 
   return (
     <div
-      className="h-125 w-full overflow-hidden rounded-xl border-2 border-gray-200 dark:border-gray-700"
+      className="h-125 w-full overflow-hidden rounded-2xl border border-gray-200 shadow-sm dark:border-gray-700"
       role="application"
       aria-label={t('viewToggle.map')}
     >
@@ -74,7 +74,7 @@ export default function MapView({ medicine, pharmacies, userCoords }) {
           <CircleMarker
             center={[userCoords.lat, userCoords.lng]}
             radius={9}
-            pathOptions={{ color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.9, weight: 2 }}
+            pathOptions={{ color: '#0f766e', fillColor: '#14b8a6', fillOpacity: 0.9, weight: 2 }}
           >
             <Popup>{t('location.yourLocation')}</Popup>
           </CircleMarker>
@@ -107,7 +107,7 @@ export default function MapView({ medicine, pharmacies, userCoords }) {
 
                   <a
                     href={`tel:${pharmacy.phone}`}
-                    className="mt-1 block font-medium text-blue-700 hover:underline"
+                    className="mt-1 block font-medium text-brand-700 hover:underline"
                   >
                     {t('results.call', { phone: pharmacy.phone })}
                   </a>
@@ -116,7 +116,7 @@ export default function MapView({ medicine, pharmacies, userCoords }) {
                     href={getDirectionsUrl(pharmacy, userCoords)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-blue-700 px-3 py-2 font-medium text-white hover:bg-blue-800"
+                    className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-brand-700 px-3 py-2 font-medium text-white hover:bg-brand-800"
                   >
                     {t('results.getDirections')}
                   </a>
@@ -126,7 +126,7 @@ export default function MapView({ medicine, pharmacies, userCoords }) {
                       type="button"
                       onClick={() => setReservingPharmacy(pharmacy)}
                       aria-label={`${t('results.reserve')}: ${medicine.brand_name} — ${pharmacy.name}`}
-                      className="mt-2 block w-full min-h-11 rounded-lg border-2 border-blue-700 px-3 py-2 font-medium text-blue-700 hover:bg-blue-50"
+                      className="mt-2 block w-full min-h-11 rounded-lg border-2 border-brand-700 px-3 py-2 font-medium text-brand-700 hover:bg-brand-50"
                     >
                       {t('results.reserve')}
                     </button>

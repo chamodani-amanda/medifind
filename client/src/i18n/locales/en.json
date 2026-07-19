@@ -11,7 +11,9 @@
   "nav": {
     "myReservations": "My Reservations",
     "pharmacistLogin": "Pharmacist login",
-    "backToSearch": "← Back to medicine search"
+    "mainLabel": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "days": {
     "mon": "Monday",
@@ -29,7 +31,24 @@
     "label": "Language"
   },
   "home": {
-    "tagline": "Find medicine availability at pharmacies near you"
+    "tagline": "Find medicine availability at pharmacies near you",
+    "features": {
+      "search": {
+        "title": "Search by name",
+        "description": "Find any medicine by brand or generic name — we'll tolerate typos."
+      },
+      "nearby": {
+        "title": "See nearby pharmacies",
+        "description": "Compare distance, opening hours, and price at a glance."
+      },
+      "reserve": {
+        "title": "Reserve ahead",
+        "description": "Hold your medicine at a pharmacy before you travel there."
+      }
+    }
+  },
+  "footer": {
+    "description": "Find medicine availability at pharmacies near you, in Sinhala, Tamil, or English."
   },
   "search": {
     "label": "Search for a medicine",

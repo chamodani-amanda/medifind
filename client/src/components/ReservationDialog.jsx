@@ -86,7 +86,7 @@ export default function ReservationDialog({ medicine, pharmacy, onClose, onReser
             type="button"
             onClick={handleConfirm}
             disabled={submitting}
-            className="min-h-11 flex-1 rounded-lg bg-blue-700 px-4 py-3 text-lg font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-60"
+            className="min-h-11 flex-1 rounded-lg bg-brand-700 px-4 py-3 text-lg font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-300 disabled:opacity-60"
           >
             {submitting ? t('reservationDialog.submitting') : t('reservationDialog.confirmButton')}
           </button>
@@ -94,7 +94,7 @@ export default function ReservationDialog({ medicine, pharmacy, onClose, onReser
             type="button"
             onClick={() => setStep('form')}
             disabled={submitting}
-            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:opacity-60 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
+            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:opacity-60 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
           >
             {t('reservationDialog.goBack')}
           </button>
@@ -124,7 +124,7 @@ export default function ReservationDialog({ medicine, pharmacy, onClose, onReser
             onChange={(e) => setName(e.target.value)}
             aria-invalid={!!error}
             aria-describedby={error ? 'reservation-form-error' : undefined}
-            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -140,7 +140,7 @@ export default function ReservationDialog({ medicine, pharmacy, onClose, onReser
             placeholder={t('reservationDialog.phonePlaceholder')}
             aria-invalid={!!error}
             aria-describedby={error ? 'reservation-form-error' : undefined}
-            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -157,14 +157,14 @@ export default function ReservationDialog({ medicine, pharmacy, onClose, onReser
         <div className="flex flex-wrap gap-3 pt-1">
           <button
             type="submit"
-            className="min-h-11 flex-1 rounded-lg bg-blue-700 px-4 py-3 text-lg font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300"
+            className="min-h-11 flex-1 rounded-lg bg-brand-700 px-4 py-3 text-lg font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-300"
           >
             {t('reservationDialog.continue')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
+            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
           >
             {t('reservationDialog.cancel')}
           </button>

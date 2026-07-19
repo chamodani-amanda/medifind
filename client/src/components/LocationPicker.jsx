@@ -40,7 +40,7 @@ export default function LocationPicker({ lat, lng, onChange }) {
     <div
       role="application"
       aria-label={t('locationPicker.mapLabel')}
-      className="h-72 w-full overflow-hidden rounded-lg border-2 border-gray-400 dark:border-gray-600"
+      className="h-72 w-full overflow-hidden rounded-xl border-2 border-gray-400 shadow-sm dark:border-gray-600"
     >
       <MapContainer
         center={hasPosition ? [lat, lng] : SRI_LANKA_CENTER}

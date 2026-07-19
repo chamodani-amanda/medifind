@@ -26,7 +26,7 @@ export default function LocationControl({ status, label, onUseDeviceLocation, on
           <button
             type="button"
             onClick={onUseDeviceLocation}
-            className="min-h-11 rounded-lg bg-blue-700 px-4 py-2 text-base font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300"
+            className="min-h-11 rounded-lg bg-brand-700 px-4 py-2 text-base font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-300"
           >
             {t('location.useMyLocation')}
           </button>
@@ -34,7 +34,7 @@ export default function LocationControl({ status, label, onUseDeviceLocation, on
             type="button"
             onClick={() => setShowPresets((v) => !v)}
             aria-expanded={showPresets}
-            className="min-h-11 rounded-lg border-2 border-gray-400 px-4 py-2 text-base font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
+            className="min-h-11 rounded-lg border-2 border-gray-400 px-4 py-2 text-base font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
           >
             {t('location.chooseCity')}
           </button>
@@ -58,7 +58,7 @@ export default function LocationControl({ status, label, onUseDeviceLocation, on
                 onSelectPreset(preset)
                 setShowPresets(false)
               }}
-              className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 text-base text-gray-800 hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
+              className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 py-2 text-base text-gray-800 hover:bg-brand-50 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100"
             >
               {t(`location.cities.${preset.key}`)}
             </button>

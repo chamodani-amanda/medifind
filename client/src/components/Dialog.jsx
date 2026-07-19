@@ -46,7 +46,7 @@ export default function Dialog({ titleId, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-gray-800"
+        className="dialog-panel-animate w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-800"
       >
         {children}
       </div>

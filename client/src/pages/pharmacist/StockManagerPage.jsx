@@ -6,6 +6,19 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import StockRow from './StockRow'
 import AddMedicineDialog from './AddMedicineDialog'
+import Skeleton from '../../components/Skeleton'
+
+function StockRowSkeleton() {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 p-4 dark:border-gray-700">
+      <div className="w-1/3 space-y-2">
+        <Skeleton className="h-5 w-full" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
+      <Skeleton className="h-11 w-35 rounded-full" />
+    </div>
+  )
+}
 
 export default function StockManagerPage() {
   const { t } = useTranslation()
@@ -78,13 +91,18 @@ export default function StockManagerPage() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={t('stockManager.searchPlaceholder')}
-        className="mt-4 h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 placeholder-gray-500 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+        className="mt-4 h-14 w-full rounded-xl border-2 border-gray-300 px-4 text-xl text-gray-900 placeholder-gray-500 shadow-sm focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
       />
 
       {loading && (
-        <p className="mt-6 text-lg text-gray-600 dark:text-gray-400" role="status">
-          {t('stockManager.loading')}
-        </p>
+        <div className="mt-6" aria-live="polite">
+          <span className="sr-only">{t('stockManager.loading')}</span>
+          <div aria-hidden="true" className="space-y-3">
+            <StockRowSkeleton />
+            <StockRowSkeleton />
+            <StockRowSkeleton />
+          </div>
+        </div>
       )}
 
       {error && (
@@ -110,7 +128,7 @@ export default function StockManagerPage() {
           <button
             type="button"
             onClick={() => setShowAddDialog(true)}
-            className="min-h-11 rounded-lg border-2 border-blue-700 px-4 py-2 text-lg font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-blue-400 dark:text-blue-400 dark:hover:bg-blue-950"
+            className="min-h-11 rounded-lg border-2 border-brand-700 px-4 py-2 text-lg font-medium text-brand-700 hover:bg-brand-50 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-950"
           >
             {t('stockManager.addMedicineButton')}
           </button>

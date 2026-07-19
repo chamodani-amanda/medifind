@@ -33,7 +33,7 @@ export default function ConfirmDialog({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
+          className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
         >
           {finalCancelLabel}
         </button>

@@ -5,6 +5,22 @@ import { translateError } from '../../utils/translateError'
 import { useToast } from '../../context/ToastContext'
 import { formatRelativeTime } from '../../utils/relativeTime'
 import { getReservationStatus } from '../../utils/reservationStatus'
+import Skeleton from '../../components/Skeleton'
+
+function ReservationRowSkeleton() {
+  return (
+    <div className="rounded-2xl border border-gray-200 p-4 dark:border-gray-700">
+      <div className="flex items-start justify-between gap-3">
+        <div className="w-2/3 space-y-2">
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-4 w-2/3" />
+        </div>
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+      <Skeleton className="mt-4 h-11 w-full rounded-lg" />
+    </div>
+  )
+}
 
 export default function ReservationsPage() {
   const { t } = useTranslation()
@@ -55,9 +71,13 @@ export default function ReservationsPage() {
       <p className="mt-1 text-lg text-gray-600 dark:text-gray-400">{t('reservationsPharmacist.subtitle')}</p>
 
       {loading && (
-        <p className="mt-6 text-lg text-gray-600 dark:text-gray-400" role="status">
-          {t('reservationsPharmacist.loading')}
-        </p>
+        <div className="mt-6" aria-live="polite">
+          <span className="sr-only">{t('reservationsPharmacist.loading')}</span>
+          <div aria-hidden="true" className="space-y-3">
+            <ReservationRowSkeleton />
+            <ReservationRowSkeleton />
+          </div>
+        </div>
       )}
 
       {error && (
@@ -78,7 +98,10 @@ export default function ReservationsPage() {
           {reservations.map((reservation) => {
             const statusInfo = getReservationStatus(reservation.status)
             return (
-              <li key={reservation.id} className="rounded-xl border-2 border-gray-200 p-4 dark:border-gray-700">
+              <li
+                key={reservation.id}
+                className="rounded-2xl border border-gray-200 p-4 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -94,7 +117,7 @@ export default function ReservationsPage() {
                       {formatRelativeTime(reservation.created_at)}
                     </p>
                   </div>
-                  <span className={`rounded-full px-3 py-1 text-base font-medium ${statusInfo.className}`}>
+                  <span className={`shrink-0 rounded-full px-3 py-1 text-base font-semibold ${statusInfo.className}`}>
                     {t(statusInfo.key)}
                   </span>
                 </div>

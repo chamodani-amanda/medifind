@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { apiFetch } from '../api'
 import { translateError } from '../utils/translateError'
@@ -8,6 +7,22 @@ import { getReservationStatus } from '../utils/reservationStatus'
 import { formatRelativeTime } from '../utils/relativeTime'
 import { useToast } from '../context/ToastContext'
 import ConfirmDialog from '../components/ConfirmDialog'
+import Skeleton from '../components/Skeleton'
+
+function ReservationCardSkeleton() {
+  return (
+    <div className="rounded-2xl border border-gray-200 p-5 dark:border-gray-700">
+      <div className="flex items-start justify-between gap-3">
+        <div className="w-2/3 space-y-2">
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+      <Skeleton className="mt-3 h-3 w-32" />
+    </div>
+  )
+}
 
 export default function MyReservationsPage() {
   const { t } = useTranslation()
@@ -75,19 +90,18 @@ export default function MyReservationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-900">
-      <header className="border-b border-gray-200 px-6 py-6 dark:border-gray-700">
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{t('myReservations.title')}</h1>
-        <Link to="/" className="mt-1 inline-block text-lg text-blue-700 hover:underline dark:text-blue-400">
-          {t('nav.backToSearch')}
-        </Link>
-      </header>
+    <div className="mx-auto max-w-2xl px-6 py-8">
+      <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{t('myReservations.title')}</h1>
 
-      <main id="main-content" className="mx-auto max-w-2xl px-6 py-8">
+      <div className="mt-6" aria-live="polite">
         {loading && (
-          <p className="text-lg text-gray-600 dark:text-gray-400" role="status">
-            {t('myReservations.loading')}
-          </p>
+          <div>
+            <span className="sr-only">{t('myReservations.loading')}</span>
+            <div aria-hidden="true" className="space-y-4">
+              <ReservationCardSkeleton />
+              <ReservationCardSkeleton />
+            </div>
+          </div>
         )}
 
         {!loading && loadError && (
@@ -110,7 +124,7 @@ export default function MyReservationsPage() {
               return (
                 <li
                   key={reservation.id}
-                  className="rounded-xl border-2 border-gray-200 p-5 dark:border-gray-700"
+                  className="rounded-2xl border border-gray-200 p-5 shadow-sm transition-shadow hover:shadow-md dark:border-gray-700"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -122,7 +136,7 @@ export default function MyReservationsPage() {
                       </h2>
                       <p className="text-base text-gray-600 dark:text-gray-400">{reservation.pharmacy_name}</p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-base font-medium ${statusInfo.className}`}>
+                    <span className={`shrink-0 rounded-full px-3 py-1 text-base font-semibold ${statusInfo.className}`}>
                       {t(statusInfo.key)}
                     </span>
                   </div>
@@ -145,7 +159,7 @@ export default function MyReservationsPage() {
             })}
           </ul>
         )}
-      </main>
+      </div>
 
       {cancelTarget && (
         <ConfirmDialog

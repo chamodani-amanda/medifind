@@ -62,7 +62,7 @@ export default function AddMedicineDialog({ initialBrandName = '', onClose, onAd
             onChange={(e) => setBrandName(e.target.value)}
             aria-invalid={!!errors.brandName}
             aria-describedby={errors.brandName ? 'new-medicine-brand-error' : undefined}
-            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
           {errors.brandName && (
             <p id="new-medicine-brand-error" role="alert" className="mt-1 text-base text-red-700 dark:text-red-400">
@@ -85,7 +85,7 @@ export default function AddMedicineDialog({ initialBrandName = '', onClose, onAd
             onChange={(e) => setGenericName(e.target.value)}
             aria-invalid={!!errors.genericName}
             aria-describedby={errors.genericName ? 'new-medicine-generic-error' : undefined}
-            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
           {errors.genericName && (
             <p
@@ -110,7 +110,7 @@ export default function AddMedicineDialog({ initialBrandName = '', onClose, onAd
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+            className="h-14 w-full rounded-lg border-2 border-gray-400 px-4 text-xl text-gray-900 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
           />
         </div>
 
@@ -127,7 +127,7 @@ export default function AddMedicineDialog({ initialBrandName = '', onClose, onAd
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-11 flex-1 rounded-lg bg-blue-700 px-4 py-3 text-lg font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-4 focus:ring-blue-300 disabled:opacity-60"
+            className="min-h-11 flex-1 rounded-lg bg-brand-700 px-4 py-3 text-lg font-medium text-white hover:bg-brand-800 focus:outline-none focus:ring-4 focus:ring-brand-300 disabled:opacity-60"
           >
             {submitting ? t('stockManager.addSubmitting') : t('stockManager.addSubmit')}
           </button>
@@ -135,7 +135,7 @@ export default function AddMedicineDialog({ initialBrandName = '', onClose, onAd
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-blue-200 disabled:opacity-60 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
+            className="min-h-11 flex-1 rounded-lg border-2 border-gray-400 px-4 py-3 text-lg font-medium text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:opacity-60 dark:border-gray-500 dark:text-gray-100 dark:hover:bg-gray-700"
           >
             {t('common.cancel')}
           </button>
