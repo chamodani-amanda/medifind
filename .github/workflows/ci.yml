@@ -1,0 +1,115 @@
+# MediFind CI
+#
+# What this file is: a GitHub Actions "workflow" — a set of automated jobs
+# that GitHub runs on its own servers (not your machine) whenever the
+# trigger conditions below are met. It exists so every push/PR is checked
+# the same way, automatically, instead of relying on someone remembering to
+# run `npm run build` locally before merging.
+
+name: CI
+
+# --- Triggers -----------------------------------------------------------
+# Run on every push to main, AND on every pull request that targets main
+# (the PR trigger runs on the PR's merge commit, so it checks what main
+# would look like *after* merging, not just the feature branch alone).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Least-privilege default: this workflow only ever needs to read the repo
+# (checkout code), never write to it — so the auto-generated GITHUB_TOKEN
+# is restricted to read-only rather than inheriting the repo's full default
+# permissions.
+permissions:
+  contents: read
+
+# --- Jobs -----------------------------------------------------------------
+# Two top-level jobs, `client` and `server`. Because neither job lists the
+# other in a `needs:` key, GitHub Actions schedules them independently —
+# they start at the same time and run in parallel (on two separate,
+# short-lived VMs), which is the default behavior for sibling jobs. Adding
+# `needs: client` to the server job (or vice versa) is what WOULD force them
+# to run sequentially — we deliberately don't do that here.
+jobs:
+  # --- Job 1: client — installs, lints, and production-builds the React app
+  client:
+    name: Client (lint + build)
+    runs-on: ubuntu-latest
+    steps:
+      # Clones the repo at the commit that triggered this run.
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Installs Node 20 and turns on npm's dependency cache. `cache: npm`
+      # + `cache-dependency-path` tells Actions to key the cache off the
+      # hash of client/package-lock.json — unchanged lockfile on the next
+      # run means `npm ci` restores from cache instead of re-downloading
+      # every package from the registry.
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      # `npm ci` (not `npm install`) installs exactly what's in
+      # package-lock.json — faster and reproducible, and it fails loudly if
+      # the lockfile and package.json ever drift out of sync.
+      - name: Install dependencies
+        working-directory: client
+        run: npm ci
+
+      # Runs `oxlint` (client/package.json's "lint" script) across the React
+      # source. Catches unused imports, hook-rule violations, etc. before
+      # they reach main.
+      - name: Lint
+        working-directory: client
+        run: npm run lint
+
+      # Runs the same production build (`vite build`) that a real
+      # deployment would run, so a build-breaking change gets caught here
+      # instead of on the hosting provider. VITE_API_URL only needs to be
+      # *some* string at build time — Vite inlines it into the bundle as a
+      # plain constant, it doesn't actually call the URL — so a dummy value
+      # is fine; the real one is set at deploy time on the hosting platform.
+      - name: Build
+        working-directory: client
+        env:
+          VITE_API_URL: https://example.com
+        run: npm run build
+
+  # --- Job 2: server — installs and syntax-checks the Express API
+  server:
+    name: Server (syntax check)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install dependencies
+        working-directory: server
+        run: npm ci
+
+      # There's no ESLint config in /server (only oxlint on the client), so
+      # this uses Node's own `--check` flag instead — it parses a file and
+      # reports syntax errors WITHOUT executing it. That distinction matters
+      # here: server/index.js and server/db/index.js connect to Postgres as
+      # soon as they're actually run, and this CI job has no DATABASE_URL
+      # and no database to connect to. `--check` never runs that code, just
+      # parses it, so it's safe to run with zero server configuration.
+      # The loop covers every .js file in the server (excluding
+      # node_modules), one `node --check` call per file.
+      - name: Syntax-check server source
+        working-directory: server
+        run: |
+          find . -name "*.js" -not -path "./node_modules/*" -print0 \
+            | xargs -0 -n1 node --check
